@@ -50,6 +50,10 @@ analysis_steps = [
     ("analyze_missingness", "Missingness Analysis"),
     ("compute_aggregates", "Aggregates Analysis"),
     ("analyze_relationships", "Relationships Analysis"),
+    ("check_duplicates", "Duplicates / ID Integrity"),
+    ("check_consistency", "Consistency Rules"),
+    ("detect_outliers", "Outlier Detection"),
+    ("analyze_time_trends", "Time Trends"),
 ]
 
 for step_key, step_title in analysis_steps:
