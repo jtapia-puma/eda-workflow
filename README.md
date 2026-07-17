@@ -11,6 +11,23 @@ The workflow follows a sequential process:
 
 This approach combines deterministic pandas-based analysis with LLM-powered interpretation.
 
+## Analysis Tools
+
+The workflow runs these tools in order. After each tool, the LLM extracts observations before moving to the next step.
+
+| Step | Tool | What it does |
+|------|------|--------------|
+| 1 | `profile_dataset` | Dataset shape, column names, dtypes, numeric `describe()` stats, and top value counts for categorical columns |
+| 2 | `analyze_missingness` | Missing counts and percentages per column, columns with >20% missing, and complete-row coverage |
+| 3 | `compute_aggregates` | Group-by summaries on low-cardinality categoricals (count/mean/sum/min/max for numeric columns) plus overall totals |
+| 4 | `analyze_relationships` | Pearson correlation matrix, strong correlations (\|r\| ≥ 0.5), and numeric means by categorical group |
+| 5 | `check_duplicates` | Duplicate row counts and ID-column uniqueness checks (columns with ≥95% unique values or "id" in the name) |
+| 6 | `check_consistency` | Business-rule checks (e.g. Quantity × Price Per Unit ≈ Total Spent) and numeric sanity (negatives, zeros, min/max) |
+| 7 | `detect_outliers` | IQR (1.5×) outlier detection per numeric column, including skewness, bounds, and sample outlier values |
+| 8 | `analyze_time_trends` | Parses a date/time column (when available), daily/weekly transaction counts and metric sums, busiest and quietest days |
+
+After all tools complete, `synthesize_findings` produces a short summary and actionable recommendations from the accumulated observations.
+
 ## Setup
 
 ### Prerequisites
@@ -111,12 +128,12 @@ This runs a full analysis on the sample dataset and prints the results for each 
 ## Project Structure
 
 ```
-eda-agent/
+eda-workflow/
 ├── data/
 │   └── cafe_sales.csv             # Sample dataset
 ├── eda_workflow/
 │   ├── __init__.py
-│   ├── eda_workflow.py             # Main workflow class and graph
+│   ├── eda_workflow.py             # Main workflow class, tools, and graph
 │   └── prompts/                   # LLM prompt templates
 │       ├── extract_observations_system.txt
 │       ├── extract_observations_human.txt
